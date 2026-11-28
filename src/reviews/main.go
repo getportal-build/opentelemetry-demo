@@ -3,6 +3,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -33,6 +34,7 @@ type review struct {
 	Rating    int       `json:"rating"`
 	Text      string    `json:"text"`
 	CreatedAt time.Time `json:"created_at"`
+	Email     string    `json:"email,omitempty"`
 }
 
 const schema = `CREATE TABLE IF NOT EXISTS reviews (
@@ -46,8 +48,10 @@ const schema = `CREATE TABLE IF NOT EXISTS reviews (
 CREATE INDEX IF NOT EXISTS reviews_product_id_idx ON reviews (product_id);`
 
 var (
-	logger = otelslog.NewLogger("reviews")
-	db     *sql.DB
+	logger     = otelslog.NewLogger("reviews")
+	db         *sql.DB
+	emailAddr  = os.Getenv("EMAIL_ADDR")
+	httpClient = &http.Client{Transport: otelhttp.NewTransport(http.DefaultTransport), Timeout: 5 * time.Second}
 )
 
 func initDatabase(ctx context.Context) error {
@@ -136,7 +140,47 @@ func addReview(w http.ResponseWriter, r *http.Request) {
 	}
 
 	logger.InfoContext(r.Context(), "review added", slog.String("demo.product.id", rv.ProductID))
+
+	if rv.Email != "" {
+		if err := sendThanks(r.Context(), rv); err != nil {
+			logger.WarnContext(r.Context(), "failed to send review thank-you email",
+				slog.String("demo.product.id", rv.ProductID), slog.Any("error", err))
+		}
+		rv.Email = ""
+	}
+
 	writeJSON(w, http.StatusCreated, rv)
+}
+
+func sendThanks(ctx context.Context, rv review) error {
+	if emailAddr == "" {
+		return errors.New("EMAIL_ADDR environment variable not set")
+	}
+	body, err := json.Marshal(map[string]any{
+		"email": rv.Email,
+		"review": map[string]any{
+			"product_id": rv.ProductID,
+			"author":     rv.Author,
+			"rating":     rv.Rating,
+		},
+	})
+	if err != nil {
+		return err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, emailAddr+"/send_review_thanks", bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := httpClient.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("email service returned %s", resp.Status)
+	}
+	return nil
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

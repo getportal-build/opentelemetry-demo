@@ -9,7 +9,8 @@ exist.
 - `GET /reviews?product=<id>` lists the reviews of a product, newest first.
 - `POST /reviews` adds a review. Body:
   `{"product_id": "OLJCESPC7Z", "author": "Ada", "rating": 5, "text": "Great!"}`.
-  `rating` must be between 1 and 5.
+  `rating` must be between 1 and 5. An optional `email` field gets a thank-you
+  email through the email service once the review is saved; it is not stored.
 
 ## Local Build
 

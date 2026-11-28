@@ -672,6 +672,7 @@ services:
       - "${REVIEWS_PORT}"
     environment:
       - REVIEWS_PORT
+      - EMAIL_ADDR
       - GOMEMLIMIT=16MiB
       - OTEL_EXPORTER_OTLP_ENDPOINT
       - OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
@@ -681,6 +682,8 @@ services:
       - OTEL_SEMCONV_STABILITY_OPT_IN=database
       - DB_CONNECTION_STRING=postgres://${REVIEWS_DB_USER}:${REVIEWS_DB_PASSWORD}@${REVIEWS_DB_HOST}/${REVIEWS_DB_NAME}?sslmode=disable
     depends_on:
+      email:
+        condition: service_started
       otel-collector:
         condition: service_started
       reviews-db:
