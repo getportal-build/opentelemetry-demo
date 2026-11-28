@@ -44,6 +44,20 @@ model {
         resource 'email'
       }
     }
+    reviews = service 'reviews' {
+      description 'Product reviews: shoppers write them, the product page shows them.'
+      metadata {
+        code 'src/reviews/**'
+        otel_service 'reviews'
+      }
+    }
+    reviews_db = datastore 'reviews-db' {
+      description 'Reviews per product.'
+      metadata {
+        resource 'reviews-db'
+        only_writes_from 'reviews'
+      }
+    }
     frontend = service 'frontend' {  // compose.yaml:255
       technology 'TypeScript · Next.js'
       metadata {
@@ -255,6 +269,8 @@ model {
   cart -> valkey_cart  // reads or writes? say which: -[reads]-> or -[writes]->
   checkout -[request]-> flagd  // env.FLAGD_HOST
   checkout -[request]-> cart  // env.CART_ADDR
+  frontend -[request]-> reviews  // the product page lists and posts reviews
+  reviews -[writes]-> reviews_db
   checkout -[request]-> currency  // env.CURRENCY_ADDR
   checkout -[request]-> email  // env.EMAIL_ADDR
   checkout -[request]-> payment  // env.PAYMENT_ADDR

@@ -162,6 +162,10 @@ jobs:
             tag_suffix: recommendation
             context: ./
             setup-qemu: true
+          - file: ./src/reviews/Dockerfile
+            tag_suffix: reviews
+            context: ./
+            setup-qemu: true
           - file: ./src/shipping/Dockerfile
             tag_suffix: shipping
             context: ./

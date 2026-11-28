@@ -3,6 +3,7 @@
 
 import { Ad, Address, Cart, CartItem, Money, PlaceOrderRequest, Product } from '../protos/demo';
 import { IProductCart, IProductCartItem, IProductCheckout } from '../types/Cart';
+import { IProductReview } from '../types/Review';
 import request from '../utils/Request';
 import { AttributeNames } from '../utils/enums/AttributeNames';
 import SessionGateway from './Session.gateway';
@@ -82,6 +83,12 @@ const Apis = () => ({
         sessionId: userId,
         currencyCode,
       },
+    });
+  },
+  listReviews(productId: string) {
+    return request<IProductReview[]>({
+      url: `${basePath}/reviews`,
+      queryParams: { productId },
     });
   },
   listAds(contextKeys: string[]) {
