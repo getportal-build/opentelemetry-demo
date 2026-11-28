@@ -1,0 +1,249 @@
+// Starter spec, read from the code and traces by portal (no AI).
+// It says what exists. Add what the code can't: domains, your names,
+// rules, and what you plan to build.
+// Conventions: https://getportal.build/skills/portal-architecture/SKILL.md
+model {
+  system = domain 'opentelemetry-demo' {
+    accounting = service 'accounting' {  // docker-compose.yml
+      technology 'C#'
+      metadata {
+        code 'src/accounting/**'
+        otel_service 'accounting'
+        resource 'accounting'
+      }
+    }
+    ad = service 'ad' {  // docker-compose.yml
+      technology 'Java · gRPC'
+      metadata {
+        code 'src/ad/**'
+        otel_service 'ad'
+        resource 'ad'
+      }
+    }
+    cart = service 'cart' {  // docker-compose.yml
+      technology 'C# · gRPC · REST'
+      metadata {
+        code 'src/cart/src/**'
+        otel_service 'cart'
+        resource 'cart'
+      }
+    }
+    checkout = service 'checkout' {  // docker-compose.yml
+      technology 'Go · gRPC'
+      metadata {
+        code 'src/checkout/**'
+        otel_service 'checkout'
+        resource 'checkout'
+      }
+    }
+    currency = service 'currency' {  // docker-compose.yml
+      technology 'C++ · gRPC'
+      metadata {
+        code 'src/currency/**'
+        otel_service 'currency'
+        resource 'currency'
+      }
+    }
+    email = service 'email' {  // docker-compose.yml
+      technology 'Ruby · Sinatra · REST'
+      metadata {
+        code 'src/email/**'
+        otel_service 'email'
+        resource 'email'
+      }
+    }
+    fraud_detection = service 'fraud-detection' {  // docker-compose.yml
+      technology 'Kotlin'
+      metadata {
+        code 'src/fraud-detection/**'
+        otel_service 'fraud-detection'
+        resource 'fraud-detection'
+      }
+    }
+    frontend = service 'frontend' {  // docker-compose.yml
+      technology 'TypeScript · Next.js'
+      metadata {
+        code 'src/frontend/**'
+        otel_service 'frontend'
+        resource 'frontend'
+      }
+    }
+    frontend_proxy = service 'frontend-proxy' {  // docker-compose.yml
+      technology 'ghcr.io/open-telemetry/demo:latest-frontend-proxy'
+      metadata {
+        otel_service 'frontend-proxy'
+        resource 'frontend-proxy'
+      }
+    }
+    image_provider = service 'image-provider' {  // docker-compose.yml
+      technology 'ghcr.io/open-telemetry/demo:latest-image-provider'
+      metadata {
+        otel_service 'image-provider'
+        resource 'image-provider'
+      }
+    }
+    load_generator = service 'load-generator' {  // docker-compose.yml
+      technology 'Python · Flask'
+      metadata {
+        code 'src/load-generator/**'
+        otel_service 'load-generator'
+        resource 'load-generator'
+      }
+    }
+    payment = service 'payment' {  // docker-compose.yml
+      technology 'JavaScript · gRPC'
+      metadata {
+        code 'src/payment/**'
+        otel_service 'payment'
+        resource 'payment'
+      }
+    }
+    product_catalog = service 'product-catalog' {  // docker-compose.yml
+      technology 'Go · gRPC'
+      metadata {
+        code 'src/product-catalog/**'
+        otel_service 'product-catalog'
+        resource 'product-catalog'
+      }
+    }
+    quote = service 'quote' {  // docker-compose.yml
+      technology 'PHP · Slim'
+      metadata {
+        code 'src/quote/**'
+        otel_service 'quote'
+        resource 'quote'
+      }
+    }
+    recommendation = service 'recommendation' {  // docker-compose.yml
+      technology 'Python · gRPC'
+      metadata {
+        code 'src/recommendation/**'
+        otel_service 'recommendation'
+        resource 'recommendation'
+      }
+    }
+    shipping = service 'shipping' {  // docker-compose.yml
+      technology 'Rust · Actix Web · REST'
+      metadata {
+        code 'src/shipping/**'
+        otel_service 'shipping'
+        resource 'shipping'
+      }
+    }
+    flagd = service 'flagd' {  // docker-compose.yml
+      technology 'ghcr.io/open-feature/flagd:v0.12.8'
+      metadata {
+        otel_service 'flagd'
+        resource 'flagd'
+      }
+    }
+    flagd_ui = service 'flagd-ui' {  // docker-compose.yml
+      technology 'Elixir · Phoenix · REST'
+      metadata {
+        code 'src/flagd-ui/**'
+        otel_service 'flagd-ui'
+        resource 'flagd-ui'
+      }
+    }
+    kafka = event 'kafka' {  // docker-compose.yml
+      technology 'ghcr.io/open-telemetry/demo:latest-kafka'
+      metadata {
+        resource 'kafka'
+      }
+    }
+    postgresql = datastore 'postgresql' {  // docker-compose.yml
+      technology 'ghcr.io/open-telemetry/demo:latest-postgresql'
+      metadata {
+        resource 'postgresql'
+      }
+    }
+    valkey_cart = datastore 'valkey-cart' {  // docker-compose.yml
+      technology 'valkey/valkey:8.1.3-alpine'
+      metadata {
+        resource 'valkey-cart'
+      }
+    }
+    jaeger = infra 'jaeger' {  // docker-compose.yml
+      technology 'jaegertracing/jaeger:2.10.0'
+      metadata {
+        resource 'jaeger'
+      }
+    }
+    grafana = infra 'grafana' {  // docker-compose.yml
+      technology 'grafana/grafana:12.2.0'
+      metadata {
+        resource 'grafana'
+      }
+    }
+    otel_collector = infra 'otel-collector' {  // docker-compose.yml
+      technology 'ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib:0.133.0'
+      metadata {
+        resource 'otel-collector'
+      }
+    }
+    prometheus = infra 'prometheus' {  // docker-compose.yml
+      technology 'quay.io/prometheus/prometheus:v3.5.0'
+      metadata {
+        resource 'prometheus'
+      }
+    }
+    opensearch = service 'opensearch' {  // docker-compose.yml
+      technology 'built from a Dockerfile'
+      metadata {
+        otel_service 'opensearch'
+        resource 'opensearch'
+      }
+    }
+  }
+
+  accounting -[request]-> kafka  // env.KAFKA_ADDR
+  ad -[request]-> flagd  // env.FLAGD_HOST
+  cart -[request]-> flagd  // env.FLAGD_HOST
+  cart -> valkey_cart  // reads or writes? say which: -[reads]-> or -[writes]->
+  checkout -[request]-> flagd  // env.FLAGD_HOST
+  checkout -[request]-> cart  // env.CART_ADDR
+  checkout -[request]-> currency  // env.CURRENCY_ADDR
+  checkout -[request]-> email  // env.EMAIL_ADDR
+  checkout -[request]-> payment  // env.PAYMENT_ADDR
+  checkout -[request]-> product_catalog  // env.PRODUCT_CATALOG_ADDR
+  checkout -[request]-> shipping  // env.SHIPPING_ADDR
+  checkout -[request]-> kafka  // env.KAFKA_ADDR
+  email -[request]-> flagd  // env.FLAGD_HOST
+  fraud_detection -[request]-> flagd  // env.FLAGD_HOST
+  fraud_detection -[request]-> kafka  // env.KAFKA_ADDR
+  frontend -[request]-> ad  // env.AD_ADDR
+  frontend -[request]-> cart  // env.CART_ADDR
+  frontend -[request]-> checkout  // env.CHECKOUT_ADDR
+  frontend -[request]-> currency  // env.CURRENCY_ADDR
+  frontend -[request]-> product_catalog  // env.PRODUCT_CATALOG_ADDR
+  frontend -[request]-> recommendation  // env.RECOMMENDATION_ADDR
+  frontend -[request]-> shipping  // env.SHIPPING_ADDR
+  frontend -[request]-> flagd  // env.FLAGD_HOST
+  frontend_proxy -[request]-> frontend  // env.FRONTEND_HOST
+  frontend_proxy -[request]-> load_generator  // env.LOCUST_WEB_HOST
+  frontend_proxy -[request]-> image_provider  // env.IMAGE_PROVIDER_HOST
+  frontend_proxy -[request]-> flagd  // env.FLAGD_HOST
+  frontend_proxy -[request]-> flagd_ui  // env.FLAGD_UI_HOST
+  load_generator -[request]-> frontend_proxy  // env.LOCUST_HOST
+  load_generator -[request]-> flagd  // env.FLAGD_HOST
+  payment -[request]-> flagd  // env.FLAGD_HOST
+  product_catalog -[request]-> flagd  // env.FLAGD_HOST
+  recommendation -[request]-> product_catalog  // env.PRODUCT_CATALOG_ADDR
+  recommendation -[request]-> flagd  // env.FLAGD_HOST
+  shipping -[request]-> quote  // env.QUOTE_ADDR
+  accounting -> postgresql  // reads or writes? say which: -[reads]-> or -[writes]->
+}
+
+specification {
+  element domain
+  element service
+  element event
+  element datastore
+  element infra
+  element component
+  relationship request
+  relationship publishes
+  relationship consumes
+  relationship reads
+  relationship writes
+}
