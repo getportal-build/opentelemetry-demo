@@ -55,6 +55,15 @@ const ProductDetail: NextPage = () => {
     }
   ) as { data: Product; isPending: boolean };
 
+  const { data: reviews = [] } = useQuery({
+    queryKey: ['reviews', productId],
+    queryFn: () => ApiGateway.listReviews(productId),
+    enabled: !!productId,
+  });
+  const averageRating = reviews.length
+    ? reviews.reduce((sum, { rating }) => sum + rating, 0) / reviews.length
+    : null;
+
   const showImage = !!picture || isPending;
 
   const onAddItem = useCallback(async () => {
@@ -84,7 +93,17 @@ const ProductDetail: NextPage = () => {
             ) : null}
             {isPending ? <S.DetailsPlaceholder /> : (
               <S.Details $fullWidth={!showImage}>
-                <S.Name data-cy={CypressFields.ProductName}>{name}</S.Name>
+                <S.Name data-cy={CypressFields.ProductName}>
+                  {name}
+                  {averageRating !== null && (
+                    <S.AverageRating
+                      data-cy={CypressFields.ProductAverageRating}
+                      aria-label={`Average rating ${averageRating.toFixed(1)} out of 5`}
+                    >
+                      ★ {averageRating.toFixed(1)}
+                    </S.AverageRating>
+                  )}
+                </S.Name>
                 <S.Description data-cy={CypressFields.ProductDescription}>{description}</S.Description>
                 <S.ProductPrice>
                   <ProductPrice price={priceUsd} />

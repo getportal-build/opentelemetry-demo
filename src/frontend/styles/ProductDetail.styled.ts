@@ -73,6 +73,13 @@ export const Name = styled.h5`
   }
 `;
 
+export const AverageRating = styled.span`
+  margin-left: 12px;
+  font-size: ${({ theme }) => theme.sizes.dMedium};
+  color: ${({ theme }) => theme.colors.otelYellow};
+  white-space: nowrap;
+`;
+
 export const Text = styled.p`
   margin: 0;
 `;
