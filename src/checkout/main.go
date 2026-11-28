@@ -457,7 +457,7 @@ func (cs *checkout) PlaceOrder(ctx context.Context, req *pb.PlaceOrderRequest) (
 		cs.sendToPostProcessor(ctx, orderResult)
 	}
 
-	ids := make([]string, 0, len(req.GetUserId()))
+	ids := make([]string, 0, len(orderResult.GetItems()))
 	for _, it := range orderResult.GetItems() {
 		ids = append(ids, it.GetItem().GetProductId())
 	}
