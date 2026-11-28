@@ -276,6 +276,7 @@ services:
       - CURRENCY_ADDR
       - PRODUCT_CATALOG_ADDR
       - RECOMMENDATION_ADDR
+      - REVIEWS_ADDR
       - SHIPPING_ADDR
       - OTEL_EXPORTER_OTLP_ENDPOINT
       - OTEL_RESOURCE_ATTRIBUTES=${OTEL_RESOURCE_ATTRIBUTES},service.criticality=critical
@@ -310,6 +311,8 @@ services:
         condition: service_healthy
       recommendation:
         condition: service_healthy
+      reviews:
+        condition: service_started
       shipping:
         condition: service_started
       otel-collector:
@@ -651,6 +654,44 @@ services:
         condition: service_started
     logging: *logging
 
+  # Reviews service
+  reviews:
+    image: ${IMAGE_NAME}:${DEMO_VERSION}-reviews
+    container_name: reviews
+    build:
+      context: ./
+      dockerfile: ${REVIEWS_DOCKERFILE}
+      cache_from:
+        - ${IMAGE_NAME}:${IMAGE_VERSION}-reviews
+    deploy:
+      resources:
+        limits:
+          memory: 20M
+    restart: unless-stopped
+    ports:
+      - "${REVIEWS_PORT}"
+    environment:
+      - REVIEWS_PORT
+      - GOMEMLIMIT=16MiB
+      - OTEL_EXPORTER_OTLP_ENDPOINT
+      - OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
+      - OTEL_RESOURCE_ATTRIBUTES=${OTEL_RESOURCE_ATTRIBUTES},service.criticality=low
+      - OTEL_SERVICE_NAME=reviews
+      - OTEL_CONFIG_FILE=/otel-config.yml
+      - OTEL_SEMCONV_STABILITY_OPT_IN=database
+      - DB_CONNECTION_STRING=postgres://${REVIEWS_DB_USER}:${REVIEWS_DB_PASSWORD}@${REVIEWS_DB_HOST}/${REVIEWS_DB_NAME}?sslmode=disable
+    depends_on:
+      otel-collector:
+        condition: service_started
+      reviews-db:
+        condition: service_healthy
+    volumes:
+      - ./otel-config.yml:/otel-config.yml
+    read_only: true
+    tmpfs:
+      - /tmp
+    logging: *logging
+
   # Shipping service
   shipping:
     image: ${IMAGE_NAME}:${DEMO_VERSION}-shipping
@@ -816,6 +857,29 @@ services:
       retries: 10
     volumes:
       - ./src/postgresql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    logging: *logging
+
+  # PostgreSQL database for the reviews service
+  reviews-db:
+    image: ${POSTGRES_IMAGE}
+    container_name: reviews-db
+    deploy:
+      resources:
+        limits:
+          memory: 80M
+    restart: unless-stopped
+    ports:
+      - ${POSTGRES_PORT}
+    environment:
+      - POSTGRES_USER=${REVIEWS_DB_USER}
+      - POSTGRES_PASSWORD=${REVIEWS_DB_PASSWORD}
+      - POSTGRES_DB=${REVIEWS_DB_NAME}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${REVIEWS_DB_USER} -d ${REVIEWS_DB_NAME}"]
+      start_period: 10s
+      interval: 5s
+      timeout: 5s
+      retries: 10
     logging: *logging
 
   # Valkey used by Cart service
