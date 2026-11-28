@@ -54,6 +54,34 @@ post "/send_order_confirmation" do
 
 end
 
+post "/send_review_thanks" do
+  data = JSON.parse(request.body.read, object_class: OpenStruct)
+  product_id = data.review.product_id
+
+  OpenTelemetry::Trace.current_span.add_attributes({
+    "demo.product.id" => product_id,
+  })
+
+  Pony.mail(
+    to:       data.email,
+    from:     "noreply@example.com",
+    subject:  "Thanks for your review",
+    body:     erb(:review_thanks, locals: { review: data.review }),
+    via:      :test
+  )
+  Mail::TestMailer.deliveries.clear
+
+  $logger.on_emit(
+    timestamp: Time.now,
+    severity_text: 'INFO',
+    body: 'Review thank-you email sent',
+    attributes: { 'demo.product.id' => product_id },
+    event_name: 'email.review_thanks_sent',
+  )
+
+  puts "Review thank-you email sent for product #{product_id}"
+end
+
 error do
   OpenTelemetry::Trace.current_span.record_exception(env['sinatra.error'])
 end

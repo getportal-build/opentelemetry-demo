@@ -10,6 +10,16 @@ rendering it as a log message. It expects a JSON payload like:
 }
 ```
 
+`POST /send_review_thanks` "sends" a short thank-you to a shopper whose product
+review was saved. It expects a JSON payload like:
+
+```json
+{
+  "email": "some.address@website.com",
+  "review": { "product_id": "OLJCESPC7Z", "author": "Ada", "rating": 5 }
+}
+```
+
 ## Local Build
 
 We use `bundler` to manage dependencies. To get started, simply `bundle install`.
