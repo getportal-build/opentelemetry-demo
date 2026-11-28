@@ -1,7 +1,7 @@
 // Starter spec, read from the code and traces by portal (no AI).
 // It says what exists. Add what the code can't: domains, your names,
 // rules, and what you plan to build.
-// Conventions: https://portal.haris-d21.workers.dev/skills/portal-architecture/SKILL.md
+// Conventions: https://getportal.build/skills/portal-architecture/SKILL.md
 model {
   system = domain 'opentelemetry-demo' {
     ad = service 'ad' {  // compose.yaml:32
@@ -50,23 +50,25 @@ model {
         code 'src/frontend/**'
         otel_service 'frontend'
         resource 'frontend'
+        // The browser-facing app goes through cart for the cart; it never talks to the cart store itself.
+        never_calls 'valkey-cart'
       }
     }
-    frontend_proxy = service 'frontend-proxy' {  // compose.yaml:323
+    frontend_proxy = service 'frontend-proxy' {  // compose.yaml:324
       technology 'ghcr.io/open-telemetry/demo:latest-frontend-proxy'
       metadata {
         otel_service 'frontend-proxy'
         resource 'frontend-proxy'
       }
     }
-    image_provider = service 'image-provider' {  // compose.yaml:389
+    image_provider = service 'image-provider' {  // compose.yaml:390
       technology 'ghcr.io/open-telemetry/demo:latest-image-provider'
       metadata {
         otel_service 'image-provider'
         resource 'image-provider'
       }
     }
-    load_generator = service 'load-generator' {  // compose.yaml:422
+    load_generator = service 'load-generator' {  // compose.yaml:423
       technology 'Python · Flask · WebSocket'
       metadata {
         code 'src/load-generator/**'
@@ -74,7 +76,7 @@ model {
         resource 'load-generator'
       }
     }
-    payment = service 'payment' {  // compose.yaml:471
+    payment = service 'payment' {  // compose.yaml:472
       technology 'JavaScript · gRPC'
       metadata {
         code 'src/payment/**'
@@ -82,7 +84,7 @@ model {
         resource 'payment'
       }
     }
-    product_catalog = service 'product-catalog' {  // compose.yaml:521
+    product_catalog = service 'product-catalog' {  // compose.yaml:522
       technology 'Go · gRPC'
       metadata {
         code 'src/product-catalog/**'
@@ -90,7 +92,7 @@ model {
         resource 'product-catalog'
       }
     }
-    quote = service 'quote' {  // compose.yaml:571
+    quote = service 'quote' {  // compose.yaml:572
       technology 'PHP · Slim'
       metadata {
         code 'src/quote/**'
@@ -98,7 +100,7 @@ model {
         resource 'quote'
       }
     }
-    recommendation = service 'recommendation' {  // compose.yaml:608
+    recommendation = service 'recommendation' {  // compose.yaml:609
       technology 'Java · Spring Boot'
       metadata {
         code 'src/recommendation/**'
@@ -106,7 +108,7 @@ model {
         resource 'recommendation'
       }
     }
-    shipping = service 'shipping' {  // compose.yaml:654
+    shipping = service 'shipping' {  // compose.yaml:655
       technology 'Rust · Actix Web · REST'
       metadata {
         code 'src/shipping/**'
@@ -114,14 +116,14 @@ model {
         resource 'shipping'
       }
     }
-    flagd = service 'flagd' {  // compose.yaml:702
+    flagd = service 'flagd' {  // compose.yaml:703
       technology 'ghcr.io/open-feature/flagd:v0.19.0'
       metadata {
         otel_service 'flagd'
         resource 'flagd'
       }
     }
-    flagd_ui = service 'flagd-ui' {  // compose.yaml:729
+    flagd_ui = service 'flagd-ui' {  // compose.yaml:730
       technology 'Elixir · Phoenix · REST'
       metadata {
         code 'src/flagd-ui/**'
@@ -129,7 +131,7 @@ model {
         resource 'flagd-ui'
       }
     }
-    telemetry_docs = service 'telemetry-docs' {  // compose.yaml:768
+    telemetry_docs = service 'telemetry-docs' {  // compose.yaml:769
       technology 'Python'
       metadata {
         code 'src/telemetry-docs/**'
@@ -137,19 +139,19 @@ model {
         resource 'telemetry-docs'
       }
     }
-    astronomy_db = datastore 'astronomy-db' {  // compose.yaml:797
+    astronomy_db = datastore 'astronomy-db' {  // compose.yaml:798
       technology 'postgres:19.0'
       metadata {
         resource 'astronomy-db'
       }
     }
-    valkey_cart = datastore 'valkey-cart' {  // compose.yaml:821
+    valkey_cart = datastore 'valkey-cart' {  // compose.yaml:822
       technology 'ghcr.io/valkey-io/valkey:9.2.0-alpine3.24'
       metadata {
         resource 'valkey-cart'
       }
     }
-    otel_collector = infra 'otel-collector' {  // compose.yaml:847
+    otel_collector = infra 'otel-collector' {  // compose.yaml:848
       technology 'ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib:0.165.0'
       metadata {
         resource 'otel-collector'
