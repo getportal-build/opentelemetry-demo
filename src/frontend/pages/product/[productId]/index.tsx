@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import Ad from '../../../components/Ad';
 import Layout from '../../../components/Layout';
 import ProductPrice from '../../../components/ProductPrice';
+import ProductReviews from '../../../components/ProductReviews';
 import Recommendations from '../../../components/Recommendations';
 import Select from '../../../components/Select';
 import { CypressFields } from '../../../utils/enums/CypressFields';
@@ -106,6 +107,7 @@ const ProductDetail: NextPage = () => {
               </S.Details>
             )}
           </S.Container>
+          <ProductReviews productId={productId} />
           <Recommendations />
         </S.ProductDetail>
         <Ad />

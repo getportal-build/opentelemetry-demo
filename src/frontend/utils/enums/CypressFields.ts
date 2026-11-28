@@ -25,4 +25,5 @@ export enum CypressFields {
   ProductDescription = 'product-description',
   ProductQuantity = 'product-quantity',
   ProductAddToCart = 'product-add-to-cart',
+  ProductReviews = 'product-reviews',
 }
