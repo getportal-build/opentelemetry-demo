@@ -49,7 +49,7 @@ jobs:
         run: |
           # The published images only: services added on this fork (no image yet) are left out.
           services=$(docker compose -f compose.yaml -f portal-override.yml config --services | grep -v -x -E 'reviews|reviews-db')
-          docker compose -f compose.yaml -f portal-override.yml up -d --no-build $services
+          docker compose -f compose.yaml -f portal-override.yml up -d --no-build --no-deps $services
           sleep 1200
           docker compose -f compose.yaml -f portal-override.yml logs otel-collector | grep -i -E "portal|error" | tail -20 || true
       - name: Stop
