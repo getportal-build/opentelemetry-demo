@@ -157,6 +157,7 @@ model {
       technology 'postgres:19.0'
       metadata {
         code 'src/postgresql/**'
+        only_writes_from 'accounting'
         resource 'astronomy-db'
         otel_service 'astronomy-db'
       }
