@@ -13,6 +13,7 @@ import ProductPrice from '../../../components/ProductPrice';
 import ProductReviews from '../../../components/ProductReviews';
 import Recommendations from '../../../components/Recommendations';
 import Select from '../../../components/Select';
+import WishlistButton from '../../../components/WishlistButton';
 import { CypressFields } from '../../../utils/enums/CypressFields';
 import ApiGateway from '../../../gateways/Api.gateway';
 import { Product } from '../../../protos/demo';
@@ -104,6 +105,7 @@ const ProductDetail: NextPage = () => {
                 <S.AddToCart data-cy={CypressFields.ProductAddToCart} onClick={onAddItem}>
                   <Image src="/icons/Cart.svg" height="15" width="15" alt="cart" /> Add To Cart
                 </S.AddToCart>
+                <WishlistButton productId={productId} />
               </S.Details>
             )}
           </S.Container>

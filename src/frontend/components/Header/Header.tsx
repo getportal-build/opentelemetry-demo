@@ -15,6 +15,7 @@ const Header = () => {
           </S.NavBarBrand>
           <S.Controls>
             <CurrencySwitcher />
+            <S.NavLink href="/wishlist">Wishlist</S.NavLink>
             <CartIcon />
           </S.Controls>
         </S.Container>

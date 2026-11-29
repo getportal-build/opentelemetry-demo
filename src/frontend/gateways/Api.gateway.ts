@@ -91,6 +91,26 @@ const Apis = () => ({
       queryParams: { productId },
     });
   },
+  getWishlist(currencyCode: string) {
+    return request<Product[]>({
+      url: `${basePath}/wishlist`,
+      queryParams: { sessionId: userId, currencyCode },
+    });
+  },
+  addWishlistItem(productId: string) {
+    return request<undefined>({
+      url: `${basePath}/wishlist`,
+      method: 'POST',
+      body: { userId, productId },
+    });
+  },
+  removeWishlistItem(productId: string) {
+    return request<undefined>({
+      url: `${basePath}/wishlist`,
+      method: 'DELETE',
+      body: { userId, productId },
+    });
+  },
   listAds(contextKeys: string[]) {
     return request<Ad[]>({
       url: `${basePath}/data`,

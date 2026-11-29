@@ -49,6 +49,14 @@ export const BrandImg = styled.img.attrs({
   height: auto;
 `;
 
+export const NavLink = styled(Link)`
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  color: ${({ theme }) => theme.colors.textGray};
+  text-decoration: none;
+`;
+
 export const Controls = styled.div`
   display: flex;
   height: 60px;
