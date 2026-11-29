@@ -278,6 +278,7 @@ services:
       - RECOMMENDATION_ADDR
       - REVIEWS_ADDR
       - SHIPPING_ADDR
+      - WISHLIST_ADDR
       - OTEL_EXPORTER_OTLP_ENDPOINT
       - OTEL_RESOURCE_ATTRIBUTES=${OTEL_RESOURCE_ATTRIBUTES},service.criticality=critical
       - ENV_PLATFORM
@@ -314,6 +315,8 @@ services:
       reviews:
         condition: service_started
       shipping:
+        condition: service_started
+      wishlist:
         condition: service_started
       otel-collector:
         condition: service_started
@@ -736,6 +739,44 @@ services:
       - /tmp
     logging: *logging
 
+  # Wishlist service
+  wishlist:
+    image: ${IMAGE_NAME}:${DEMO_VERSION}-wishlist
+    container_name: wishlist
+    build:
+      context: ./
+      dockerfile: ${WISHLIST_DOCKERFILE}
+      cache_from:
+        - ${IMAGE_NAME}:${IMAGE_VERSION}-wishlist
+    deploy:
+      resources:
+        limits:
+          memory: 20M
+    restart: unless-stopped
+    ports:
+      - "${WISHLIST_PORT}"
+    environment:
+      - WISHLIST_PORT
+      - GOMEMLIMIT=16MiB
+      - OTEL_EXPORTER_OTLP_ENDPOINT
+      - OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
+      - OTEL_RESOURCE_ATTRIBUTES=${OTEL_RESOURCE_ATTRIBUTES},service.criticality=low
+      - OTEL_SERVICE_NAME=wishlist
+      - OTEL_CONFIG_FILE=/otel-config.yml
+      - OTEL_SEMCONV_STABILITY_OPT_IN=database
+      - DB_CONNECTION_STRING=postgres://${WISHLIST_DB_USER}:${WISHLIST_DB_PASSWORD}@${WISHLIST_DB_HOST}/${WISHLIST_DB_NAME}?sslmode=disable
+    depends_on:
+      otel-collector:
+        condition: service_started
+      wishlist-db:
+        condition: service_healthy
+    volumes:
+      - ./otel-config.yml:/otel-config.yml
+    read_only: true
+    tmpfs:
+      - /tmp
+    logging: *logging
+
   # ******************
   # Dependent Services
   # ******************
@@ -876,6 +917,29 @@ services:
       - POSTGRES_DB=${REVIEWS_DB_NAME}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${REVIEWS_DB_USER} -d ${REVIEWS_DB_NAME}"]
+      start_period: 10s
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+
+  # PostgreSQL database for the wishlist service
+  wishlist-db:
+    image: ${POSTGRES_IMAGE}
+    container_name: wishlist-db
+    deploy:
+      resources:
+        limits:
+          memory: 80M
+    restart: unless-stopped
+    ports:
+      - ${POSTGRES_PORT}
+    environment:
+      - POSTGRES_USER=${WISHLIST_DB_USER}
+      - POSTGRES_PASSWORD=${WISHLIST_DB_PASSWORD}
+      - POSTGRES_DB=${WISHLIST_DB_NAME}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${WISHLIST_DB_USER} -d ${WISHLIST_DB_NAME}"]
       start_period: 10s
       interval: 5s
       timeout: 5s
