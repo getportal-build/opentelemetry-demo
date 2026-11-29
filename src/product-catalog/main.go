@@ -542,3 +542,11 @@ func triggerLockContention(ctx context.Context) {
 	case <-time.After(holdDuration):
 	}
 }
+
+// seedReview gives a new product a first review, so its page isn't empty.
+func seedReview(ctx context.Context, productID string) error {
+	_, err := db.ExecContext(ctx,
+		`INSERT INTO reviews (product_id, author, rating, text) VALUES ($1, 'catalog', 5, 'New in the catalog')`,
+		productID)
+	return err
+}
