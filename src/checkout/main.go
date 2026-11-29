@@ -74,7 +74,10 @@ var (
 	initResourcesOnce sync.Once
 )
 
-const emailRequestTimeout = time.Second
+const (
+	emailRequestTimeout   = time.Second
+	loyaltyRequestTimeout = time.Second
+)
 
 func initResource() *sdkresource.Resource {
 	initResourcesOnce.Do(func() {
@@ -147,6 +150,7 @@ type checkout struct {
 	currencySvcAddr       string
 	shippingSvcAddr       string
 	emailSvcAddr          string
+	loyaltySvcAddr        string
 	paymentSvcAddr        string
 	kafkaBrokerSvcAddr    string
 	pb.UnimplementedCheckoutServiceServer
@@ -239,6 +243,8 @@ func main() {
 	c = mustCreateClient(svc.emailSvcAddr)
 	svc.emailSvcClient = pb.NewEmailServiceClient(c)
 	defer c.Close()
+
+	mustMapEnv(&svc.loyaltySvcAddr, "LOYALTY_ADDR")
 
 	mustMapEnv(&svc.paymentSvcAddr, "PAYMENT_ADDR")
 	c = mustCreateClient(svc.paymentSvcAddr)
@@ -444,6 +450,13 @@ func (cs *checkout) PlaceOrder(ctx context.Context, req *pb.PlaceOrderRequest) (
 		)
 	} else {
 		logger.InfoContext(ctx, fmt.Sprintf("Order confirmation email sent for order %s", orderID.String()),
+			slog.String("demo.order.id", orderID.String()),
+		)
+	}
+
+	if err := cs.earnLoyaltyPoints(ctx, req.UserId, orderID.String(), totalPriceFloat); err != nil {
+		logger.WarnContext(ctx, "failed to earn loyalty points: "+err.Error(),
+			slog.Any("error", err),
 			slog.String("demo.order.id", orderID.String()),
 		)
 	}
@@ -654,6 +667,36 @@ func (cs *checkout) sendOrderConfirmation(ctx context.Context, email string, ord
 	}
 
 	return err
+}
+
+func (cs *checkout) earnLoyaltyPoints(ctx context.Context, userID, orderID string, amount float64) error {
+	payload, err := json.Marshal(map[string]interface{}{
+		"user_id":  userID,
+		"order_id": orderID,
+		"amount":   amount,
+	})
+	if err != nil {
+		return fmt.Errorf("failed to marshal loyalty request: %+v", err)
+	}
+
+	loyaltyCtx, cancel := context.WithTimeout(ctx, loyaltyRequestTimeout)
+	defer cancel()
+
+	req, err := http.NewRequestWithContext(loyaltyCtx, "POST", cs.loyaltySvcAddr+"/points", bytes.NewBuffer(payload))
+	if err != nil {
+		return fmt.Errorf("failed to create request: %+v", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := cs.httpClient.Do(req)
+	if err != nil {
+		return fmt.Errorf("failed POST to loyalty service: %+v", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("failed POST to loyalty service: expected 200, got %d", resp.StatusCode)
+	}
+	return nil
 }
 
 func (cs *checkout) shipOrder(ctx context.Context, address *pb.Address, items []*pb.CartItem) (string, error) {

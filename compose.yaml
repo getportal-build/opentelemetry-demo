@@ -137,6 +137,7 @@ services:
       - CART_ADDR
       - CURRENCY_ADDR
       - EMAIL_ADDR
+      - LOYALTY_ADDR
       - PAYMENT_ADDR
       - PRODUCT_CATALOG_ADDR
       - SHIPPING_ADDR
@@ -161,6 +162,8 @@ services:
         condition: service_healthy
       email:
         condition: service_healthy
+      loyalty:
+        condition: service_started
       payment:
         condition: service_healthy
       product-catalog:
