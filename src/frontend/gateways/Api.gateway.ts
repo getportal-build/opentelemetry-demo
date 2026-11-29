@@ -3,6 +3,7 @@
 
 import { Ad, Address, Cart, CartItem, Money, PlaceOrderRequest, Product } from '../protos/demo';
 import { IProductCart, IProductCartItem, IProductCheckout } from '../types/Cart';
+import { ILoyaltyPoints } from '../types/Loyalty';
 import { IProductReview } from '../types/Review';
 import request from '../utils/Request';
 import { AttributeNames } from '../utils/enums/AttributeNames';
@@ -89,6 +90,12 @@ const Apis = () => ({
     return request<IProductReview[]>({
       url: `${basePath}/reviews`,
       queryParams: { productId },
+    });
+  },
+  getLoyaltyPoints() {
+    return request<ILoyaltyPoints>({
+      url: `${basePath}/loyalty`,
+      queryParams: { sessionId: userId },
     });
   },
   listAds(contextKeys: string[]) {

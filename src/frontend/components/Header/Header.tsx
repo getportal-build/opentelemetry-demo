@@ -3,6 +3,7 @@
 
 import CartIcon from '../CartIcon';
 import CurrencySwitcher from '../CurrencySwitcher';
+import LoyaltyPoints from '../LoyaltyPoints';
 import * as S from './Header.styled';
 
 const Header = () => {
@@ -15,6 +16,7 @@ const Header = () => {
           </S.NavBarBrand>
           <S.Controls>
             <CurrencySwitcher />
+            <LoyaltyPoints />
             <CartIcon />
           </S.Controls>
         </S.Container>

@@ -277,6 +277,7 @@ services:
       - CART_ADDR
       - CHECKOUT_ADDR
       - CURRENCY_ADDR
+      - LOYALTY_ADDR
       - PRODUCT_CATALOG_ADDR
       - RECOMMENDATION_ADDR
       - REVIEWS_ADDR
@@ -308,6 +309,8 @@ services:
         condition: service_started
       currency:
         condition: service_healthy
+      loyalty:
+        condition: service_started
       product-catalog:
         condition: service_started
       quote:
