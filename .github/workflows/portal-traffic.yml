@@ -1,0 +1,57 @@
+# Live traffic for getportal.build's demo: every 3 days, run the demo with its load generator for 20 minutes and send
+# the traces to portal as well (an extra exporter on the collector), so the Runtime tab there stays current.
+# The ingest token is the repo secret PORTAL_OTLP_TOKEN; nothing else leaves the runner.
+name: Portal live traffic
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portal-traffic
+  cancel-in-progress: false
+
+jobs:
+  traffic:
+    if: github.repository == 'getportal-build/opentelemetry-demo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send the collector's traces to portal too
+        run: |
+          cat > portal-extras.yml <<'YAML'
+          exporters:
+            otlphttp/portal:
+              traces_endpoint: https://getportal.build/otlp/getportal-build/opentelemetry-demo/v1/traces
+              headers:
+                Authorization: "Bearer ${env:PORTAL_OTLP_TOKEN}"
+          service:
+            pipelines:
+              traces:
+                exporters: [debug, span_metrics, otlphttp/portal]
+          YAML
+          cat > portal-override.yml <<'YAML'
+          services:
+            otel-collector:
+              environment:
+                - PORTAL_OTLP_TOKEN
+              volumes:
+                - ./portal-extras.yml:/etc/otelcol-config-extras.yml
+          YAML
+      - name: Run the demo for 20 minutes
+        env:
+          PORTAL_OTLP_TOKEN: ${{ secrets.PORTAL_OTLP_TOKEN }}
+        run: |
+          # The published images only: services added on this fork (no image yet) are left out.
+          services=$(docker compose -f compose.yaml -f portal-override.yml config --services | grep -v -x -E 'reviews|reviews-db')
+          docker compose -f compose.yaml -f portal-override.yml up -d --no-build $services
+          sleep 1200
+          docker compose -f compose.yaml -f portal-override.yml logs otel-collector | grep -i -E "portal|error" | tail -20 || true
+      - name: Stop
+        if: always()
+        run: docker compose -f compose.yaml -f portal-override.yml down -v || true
