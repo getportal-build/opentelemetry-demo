@@ -654,6 +654,44 @@ services:
         condition: service_started
     logging: *logging
 
+  # Loyalty service
+  loyalty:
+    image: ${IMAGE_NAME}:${DEMO_VERSION}-loyalty
+    container_name: loyalty
+    build:
+      context: ./
+      dockerfile: ${LOYALTY_DOCKERFILE}
+      cache_from:
+        - ${IMAGE_NAME}:${IMAGE_VERSION}-loyalty
+    deploy:
+      resources:
+        limits:
+          memory: 20M
+    restart: unless-stopped
+    ports:
+      - "${LOYALTY_PORT}"
+    environment:
+      - LOYALTY_PORT
+      - GOMEMLIMIT=16MiB
+      - OTEL_EXPORTER_OTLP_ENDPOINT
+      - OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
+      - OTEL_RESOURCE_ATTRIBUTES=${OTEL_RESOURCE_ATTRIBUTES},service.criticality=low
+      - OTEL_SERVICE_NAME=loyalty
+      - OTEL_CONFIG_FILE=/otel-config.yml
+      - OTEL_SEMCONV_STABILITY_OPT_IN=database
+      - DB_CONNECTION_STRING=postgres://${LOYALTY_DB_USER}:${LOYALTY_DB_PASSWORD}@${LOYALTY_DB_HOST}/${LOYALTY_DB_NAME}?sslmode=disable
+    depends_on:
+      otel-collector:
+        condition: service_started
+      loyalty-db:
+        condition: service_healthy
+    volumes:
+      - ./otel-config.yml:/otel-config.yml
+    read_only: true
+    tmpfs:
+      - /tmp
+    logging: *logging
+
   # Reviews service
   reviews:
     image: ${IMAGE_NAME}:${DEMO_VERSION}-reviews
@@ -876,6 +914,29 @@ services:
       - POSTGRES_DB=${REVIEWS_DB_NAME}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${REVIEWS_DB_USER} -d ${REVIEWS_DB_NAME}"]
+      start_period: 10s
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+
+  # PostgreSQL database for the loyalty service
+  loyalty-db:
+    image: ${POSTGRES_IMAGE}
+    container_name: loyalty-db
+    deploy:
+      resources:
+        limits:
+          memory: 80M
+    restart: unless-stopped
+    ports:
+      - ${POSTGRES_PORT}
+    environment:
+      - POSTGRES_USER=${LOYALTY_DB_USER}
+      - POSTGRES_PASSWORD=${LOYALTY_DB_PASSWORD}
+      - POSTGRES_DB=${LOYALTY_DB_NAME}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${LOYALTY_DB_USER} -d ${LOYALTY_DB_NAME}"]
       start_period: 10s
       interval: 5s
       timeout: 5s

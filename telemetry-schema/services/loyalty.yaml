@@ -1,0 +1,14 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+file_format: definition/2
+attribute_groups:
+  - id: service.loyalty
+    visibility: public
+    brief: Loyalty service attributes
+    stability: stable
+    attributes:
+      - ref: user.id
+      - ref: demo.order.id
+      - ref: demo.loyalty.points.earned
+      - ref: demo.loyalty.points.balance

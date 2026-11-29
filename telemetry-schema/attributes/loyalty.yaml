@@ -1,0 +1,17 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+file_format: definition/2
+attributes:
+  - key: demo.loyalty.points.earned
+    type: int
+    brief: Loyalty points earned
+    stability: stable
+    note: The loyalty points a shopper earned for a placed order
+    examples: [0, 42, 150]
+  - key: demo.loyalty.points.balance
+    type: int
+    brief: Loyalty points balance
+    stability: stable
+    note: The total loyalty points a shopper holds
+    examples: [0, 420, 1500]

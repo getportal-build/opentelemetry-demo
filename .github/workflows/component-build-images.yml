@@ -154,6 +154,10 @@ jobs:
             tag_suffix: product-catalog
             context: ./
             setup-qemu: true
+          - file: ./src/loyalty/Dockerfile
+            tag_suffix: loyalty
+            context: ./
+            setup-qemu: true
           - file: ./src/quote/Dockerfile
             tag_suffix: quote
             context: ./
