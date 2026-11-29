@@ -156,6 +156,7 @@ model {
     astronomy_db = datastore 'astronomy-db' {  // compose.yaml:798
       technology 'postgres:19.0'
       metadata {
+        code 'src/postgresql/**'
         resource 'astronomy-db'
         otel_service 'astronomy-db'
       }
