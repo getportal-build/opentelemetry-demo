@@ -58,6 +58,18 @@ model {
         only_writes_from 'reviews'
       }
     }
+    wishlist = service 'wishlist' {
+      metadata {
+        code 'src/wishlist/**'
+        otel_service 'wishlist'
+      }
+    }
+    wishlist_db = datastore 'wishlist-db' {
+      metadata {
+        resource 'wishlist-db'
+        only_writes_from 'wishlist'
+      }
+    }
     frontend = service 'frontend' {  // compose.yaml:255
       technology 'TypeScript · Next.js'
       metadata {
@@ -272,6 +284,8 @@ model {
   cart -> valkey_cart  // reads or writes? say which: -[reads]-> or -[writes]->
   checkout -[request]-> flagd  // env.FLAGD_HOST
   checkout -[request]-> cart  // env.CART_ADDR
+  frontend -[request]-> wishlist  // the product page saves and lists wishes
+  wishlist -[writes]-> wishlist_db
   frontend -[request]-> reviews  // the product page lists and posts reviews
   reviews -[writes]-> reviews_db
   checkout -[request]-> currency  // env.CURRENCY_ADDR
