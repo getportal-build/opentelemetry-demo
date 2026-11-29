@@ -58,6 +58,18 @@ model {
         only_writes_from 'reviews'
       }
     }
+    loyalty = service 'loyalty' {
+      metadata {
+        code 'src/loyalty/**'
+        otel_service 'loyalty'
+      }
+    }
+    loyalty_db = datastore 'loyalty-db' {
+      metadata {
+        resource 'loyalty-db'
+        only_writes_from 'loyalty'
+      }
+    }
     frontend = service 'frontend' {  // compose.yaml:255
       technology 'TypeScript · Next.js'
       metadata {
@@ -273,6 +285,9 @@ model {
   checkout -[request]-> flagd  // env.FLAGD_HOST
   checkout -[request]-> cart  // env.CART_ADDR
   frontend -[request]-> reviews  // the product page lists and posts reviews
+  checkout -[request]-> loyalty  // an order earns points
+  frontend -[request]-> loyalty  // the header shows a shopper's points
+  loyalty -[writes]-> loyalty_db
   reviews -[writes]-> reviews_db
   checkout -[request]-> currency  // env.CURRENCY_ADDR
   checkout -[request]-> email  // env.EMAIL_ADDR
