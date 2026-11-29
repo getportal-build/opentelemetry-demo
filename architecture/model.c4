@@ -62,7 +62,7 @@ model {
       technology 'TypeScript · Next.js'
       metadata {
         code 'src/frontend/**'
-        otel_service 'frontend'
+        otel_service 'frontend, frontend-web'
         resource 'frontend'
         // The browser-facing app goes through cart for the cart; it never talks to the cart store itself.
         never_calls 'valkey-cart'
@@ -157,12 +157,14 @@ model {
       technology 'postgres:19.0'
       metadata {
         resource 'astronomy-db'
+        otel_service 'astronomy-db'
       }
     }
     valkey_cart = datastore 'valkey-cart' {  // compose.yaml:822
       technology 'ghcr.io/valkey-io/valkey:9.2.0-alpine3.24'
       metadata {
         resource 'valkey-cart'
+        otel_service 'valkey-cart'
       }
     }
     otel_collector = infra 'otel-collector' {  // compose.yaml:848
