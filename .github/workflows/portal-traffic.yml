@@ -1,11 +1,13 @@
-# Live traffic for getportal.build's demo: every 3 days, run the demo with its load generator for 20 minutes and send
+# Live traffic for getportal.build's demo: every 6 hours, run the demo with its load generator for 20 minutes and send
 # the traces to portal as well (an extra exporter on the collector), so the Runtime tab there stays current.
 # The ingest token is the repo secret PORTAL_OTLP_TOKEN; nothing else leaves the runner.
 name: Portal live traffic
 
 on:
   schedule:
-    - cron: "17 6 */3 * *"
+    # Every 6 hours, so the Runtime tab reads "hours ago". Forks start with schedules off: this one was enabled through
+    # the API (gh workflow enable) on 2026-12-05.
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 permissions:
