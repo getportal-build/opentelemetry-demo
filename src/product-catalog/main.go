@@ -542,3 +542,10 @@ func triggerLockContention(ctx context.Context) {
 	case <-time.After(holdDuration):
 	}
 }
+
+// recordSale writes the order straight into accounting's table, skipping the
+// Kafka event accounting consumes.
+func recordSale(ctx context.Context, orderID string) error {
+	_, err := db.ExecContext(ctx, `INSERT INTO accounting.order (order_id) VALUES ($1)`, orderID)
+	return err
+}
