@@ -457,6 +457,12 @@ func (cs *checkout) PlaceOrder(ctx context.Context, req *pb.PlaceOrderRequest) (
 		cs.sendToPostProcessor(ctx, orderResult)
 	}
 
+	ids := make([]string, 0, len(orderResult.GetItems()))
+	for _, it := range orderResult.GetItems() {
+		ids = append(ids, it.GetItem().GetProductId())
+	}
+	confirmationAd(ctx, ids)
+
 	resp := &pb.PlaceOrderResponse{Order: orderResult}
 	return resp, nil
 }
